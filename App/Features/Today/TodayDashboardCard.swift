@@ -12,19 +12,25 @@ public struct TodayDashboardCard: View {
     public let details: DayCalendarDetails?
     public var onAddReminder: () -> Void
     public var onQuickSearch: () -> Void
-    let upcomingMemorial: UpcomingMemorial?
+    let milestones: [UpcomingMilestone]
+    let onEvents: [OnEvent]
+    let onSelectEvent: (OnEvent) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .largeTitle) private var solarNumeralSize: CGFloat = 132
     @ScaledMetric(relativeTo: .title) private var lunarNumeralSize: CGFloat = 44
 
     public init(
         details: DayCalendarDetails?,
-        upcomingMemorial: UpcomingMemorial? = nil,
+        milestones: [UpcomingMilestone] = [],
+        onEvents: [OnEvent] = [],
+        onSelectEvent: @escaping (OnEvent) -> Void = { _ in },
         onAddReminder: @escaping () -> Void = {},
         onQuickSearch: @escaping () -> Void = {}
     ) {
         self.details = details
-        self.upcomingMemorial = upcomingMemorial
+        self.milestones = milestones
+        self.onEvents = onEvents
+        self.onSelectEvent = onSelectEvent
         self.onAddReminder = onAddReminder
         self.onQuickSearch = onQuickSearch
     }
@@ -41,9 +47,8 @@ public struct TodayDashboardCard: View {
             )
             blocCard
             TodayCardActions(onAddReminder: onAddReminder, onQuickSearch: onQuickSearch)
-            if let memorial = upcomingMemorial {
-                memorialRow(memorial)
-            }
+            TodayCountdownCard(milestones: milestones)
+            TodayOnThisDayCard(events: onEvents, onSelect: onSelectEvent)
             hoursSection
             adviceSection
         }
@@ -277,24 +282,6 @@ public struct TodayDashboardCard: View {
         }
     }
 
-    private func memorialRow(_ memorial: UpcomingMemorial) -> some View {
-        VNGroupCard {
-            VNListRow(
-                icon: "flame.fill",
-                iconTint: .vnAccentHeritageRed,
-                title: memorial.title,
-                subtitle: String(localized: "today.upcoming_memorial_subtitle"),
-                showsChevron: false
-            ) {
-                Text(memorial.countdown)
-                    .font(.vnDisplay(.caption, weight: .semibold))
-                    .foregroundColor(.vnAccentDeepPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-        }
-    }
-
     // MARK: - Derived content
 
     private var currentSolarDate: SolarDate {
@@ -426,6 +413,13 @@ public struct TodayDashboardCard: View {
                 kicker: String(localized: "today.advice.kicker_officer"),
                 title: dayOfficer.name,
                 text: dayOfficer.summary
+            ),
+            .init(
+                tone: .blue,
+                icon: "safari.fill",
+                kicker: String(localized: "today.advice.kicker_direction"),
+                title: currentCanChi.day.stem.joyGodDirection.rawValue,
+                text: String(localized: "today.advice.direction_body")
             ),
             .init(
                 tone: .ochre,

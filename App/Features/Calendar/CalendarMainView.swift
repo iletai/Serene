@@ -22,6 +22,8 @@ public struct CalendarMainView: View {
             ),
             getMonthCalendarUseCase: container.getMonthCalendarUseCase,
             reminderRepository: container.reminderRepository,
+            holidayRepository: container.holidayRepository,
+            onEventRepository: container.onEventRepository,
             evaluateFeatureGateUseCase: container.evaluateFeatureGateUseCase
         )
     }
@@ -33,7 +35,9 @@ public struct CalendarMainView: View {
                 // 1. Primary focus: today's date, Can Chi, nearest memorial. Secondary info is collapsed.
                 TodayDashboardCard(
                     details: vm.todayDetails,
-                    upcomingMemorial: vm.upcomingMemorial,
+                    milestones: vm.milestones,
+                    onEvents: vm.todayOnEvents,
+                    onSelectEvent: { router.present(sheet: .onEvent($0)) },
                     onAddReminder: { presentReminderForm(vm: vm) },
                     onQuickSearch: { router.present(sheet: .search) }
                 )

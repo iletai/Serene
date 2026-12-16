@@ -32,6 +32,8 @@ struct AppSheetView: View {
             HolidayDetailSheet(holiday: holiday)
         case .ritual(let title):
             RitualPrayerModal(title: title)
+        case .onEvent(let event):
+            OnEventDetailSheet(event: event)
         case .share(let text):
             ShareSheet(activityItems: [text])
         }

@@ -4,33 +4,43 @@ import VNCalendarDomain
 import VNCalendarKit
 import VNCalendarLunar
 
-/// Nearest memorial (giỗ / kỵ) shown in the Home hero.
-public struct UpcomingMemorial: Equatable {
-    public let title: String
-    public let countdown: String
-}
-
 @Observable
 @MainActor
 final class CalendarMainViewModel {
     let adapterViewModel: VNCalendarAdapterViewModel
     var todayDetails: DayCalendarDetails?
-    var upcomingMemorial: UpcomingMemorial?
+    /// Tết / holiday / giỗ countdowns shown under the bloc card.
+    var milestones: [UpcomingMilestone] = []
+    /// "Ngày này năm xưa" entries matching today's solar date.
+    var todayOnEvents: [OnEvent] = []
 
     private let getMonthCalendarUseCase: GetMonthCalendarUseCase
     private let reminderRepository: ReminderRepositoryProtocol
+    private let holidayRepository: HolidayRepositoryProtocol
+    private let onEventRepository: OnEventRepositoryProtocol
     private let evaluateFeatureGateUseCase: EvaluateFeatureGateUseCase
+    private var calendar: Calendar
 
     init(
         adapterViewModel: VNCalendarAdapterViewModel = VNCalendarAdapterViewModel(),
         getMonthCalendarUseCase: GetMonthCalendarUseCase,
         reminderRepository: ReminderRepositoryProtocol,
-        evaluateFeatureGateUseCase: EvaluateFeatureGateUseCase
+        holidayRepository: HolidayRepositoryProtocol,
+        onEventRepository: OnEventRepositoryProtocol,
+        evaluateFeatureGateUseCase: EvaluateFeatureGateUseCase,
+        calendar: Calendar = {
+            var cal = Calendar(identifier: .gregorian)
+            cal.timeZone = VNTime.vietnam
+            return cal
+        }()
     ) {
         self.adapterViewModel = adapterViewModel
         self.getMonthCalendarUseCase = getMonthCalendarUseCase
         self.reminderRepository = reminderRepository
+        self.holidayRepository = holidayRepository
+        self.onEventRepository = onEventRepository
         self.evaluateFeatureGateUseCase = evaluateFeatureGateUseCase
+        self.calendar = calendar
     }
 
     func loadData() async {
@@ -38,28 +48,35 @@ final class CalendarMainViewModel {
         let solar = SolarDate(from: now)
         todayDetails = try? await getMonthCalendarUseCase.execute(solarDate: solar)
 
+        let holidays = (try? await holidayRepository.getHolidays()) ?? []
         if let reminders = try? await reminderRepository.fetchAllReminders() {
-            apply(reminders)
+            apply(reminders, holidays: holidays)
         }
+        await loadOnEvents(solar: solar)
     }
 
     /// Long-running: keeps the grid in sync after sheet-driven saves. Ends when the calling task is cancelled.
     func observeReminders() async {
         for await reminders in reminderRepository.observeReminders() {
-            apply(reminders)
+            let holidays = (try? await holidayRepository.getHolidays()) ?? []
+            apply(reminders, holidays: holidays)
         }
     }
 
-    private func apply(_ reminders: [ReminderEvent]) {
+    private func apply(_ reminders: [ReminderEvent], holidays: [Holiday]) {
         adapterViewModel.updateReminders(reminders)
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = VNTime.vietnam
-        let now = Date()
-        let today = calendar.startOfDay(for: now)
-        upcomingMemorial = reminders
-            .filter { $0.category == .deathAnniversary || $0.category == .ancestral }
-            .min { $0.nextOccurrence(after: today, calendar: calendar) < $1.nextOccurrence(after: today, calendar: calendar) }
-            .map { UpcomingMemorial(title: $0.title, countdown: $0.countdownText(relativeTo: now, calendar: calendar)) }
+        milestones = UpcomingMilestoneBuilder.upcoming(
+            holidays: holidays,
+            memorials: reminders,
+            today: Date(),
+            calendar: calendar,
+            tetTitle: String(localized: "today.countdown_tet_title")
+        )
+    }
+
+    private func loadOnEvents(solar: SolarDate) async {
+        guard let events = try? await onEventRepository.fetchOnEvents() else { return }
+        todayOnEvents = events.onDate(day: solar.day, month: solar.month)
     }
 
     func createReminderGate() async -> CreateReminderGate {

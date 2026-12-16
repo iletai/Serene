@@ -14,6 +14,7 @@ enum AppSheet: Identifiable, Sendable {
     case settings
     case holiday(Holiday)
     case ritual(title: String)
+    case onEvent(OnEvent)
     case share(text: String)
 
     var id: String {
@@ -25,6 +26,7 @@ enum AppSheet: Identifiable, Sendable {
         case .settings: return "settings"
         case .holiday(let holiday): return "holiday-\(holiday.id)"
         case .ritual(let title): return "ritual-\(title)"
+        case .onEvent(let event): return "onEvent-\(event.id)"
         case .share(let text): return "share-\(text)"
         }
     }
