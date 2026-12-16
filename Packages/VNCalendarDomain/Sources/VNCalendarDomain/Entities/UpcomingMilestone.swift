@@ -110,7 +110,7 @@ public enum UpcomingMilestoneBuilder {
             )
         }
 
-        for holiday in holidays where !isTet(holiday) {
+        for holiday in holidays where !isTetCluster(holiday) {
             guard let resolved = resolve(holiday, occurrences) else { continue }
             milestones.append(
                 UpcomingMilestone(
@@ -126,6 +126,12 @@ public enum UpcomingMilestoneBuilder {
 
     private static func isTet(_ holiday: Holiday) -> Bool {
         holiday.calendarType == .lunar && holiday.day == 1 && holiday.month == 1
+    }
+
+    /// Mùng 1–3 Tết: only Mùng 1 gets a countdown, otherwise the card would be three Tết rows
+    /// for three days and crowd out the user's giỗ.
+    private static func isTetCluster(_ holiday: Holiday) -> Bool {
+        holiday.calendarType == .lunar && holiday.month == 1 && (1...3).contains(holiday.day)
     }
 
     private static func resolve(
@@ -150,7 +156,8 @@ public enum UpcomingMilestoneBuilder {
         calendar: Calendar
     ) -> [UpcomingMilestone] {
         let engine = LunarAstronomicalEngine.shared
-        return memorials.map { memorial in
+        let gio = memorials.filter { $0.category == .deathAnniversary || $0.category == .ancestral }
+        return gio.map { memorial in
             let occurrence = memorial.nextOccurrence(after: start, calendar: calendar)
             return UpcomingMilestone(
                 kind: .memorial,

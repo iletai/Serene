@@ -111,6 +111,29 @@ final class MicroCMSClientTests: XCTestCase {
             .queryItems?.first { $0.name == "offset" }?.value, "200")
     }
 
+    func testPagedRequestsSendNoConditionalETagAndKeepFirstPageETag() async throws {
+        StubURLProtocol.handler = { self.reply($0, status: 200, headers: ["Etag": "W/\"page1\""], body: self.holidayJSON) }
+        let client = makeClient()
+        let _: MicroCMSResponse<MicroCMSHolidayListResponse> = try await client.fetchList(endpoint: "holidays")
+
+        nonisolated(unsafe) var sentETag: String? = "unset"
+        StubURLProtocol.handler = {
+            sentETag = $0.value(forHTTPHeaderField: "If-None-Match")
+            return self.reply($0, status: 200, headers: ["Etag": "W/\"page2\""], body: self.holidayJSON)
+        }
+        let _: MicroCMSResponse<MicroCMSHolidayListResponse> = try await client.fetchList(endpoint: "holidays", offset: 100)
+
+        XCTAssertNil(sentETag, "a page-2 request with page-1's validator cannot be trusted to answer 304")
+        StubURLProtocol.handler = { self.reply($0, status: 200, headers: [:], body: self.holidayJSON) }
+        nonisolated(unsafe) var firstPageETag: String? = "unset"
+        StubURLProtocol.handler = {
+            firstPageETag = $0.value(forHTTPHeaderField: "If-None-Match")
+            return self.reply($0, status: 200, headers: [:], body: self.holidayJSON)
+        }
+        let _: MicroCMSResponse<MicroCMSHolidayListResponse> = try await client.fetchList(endpoint: "holidays")
+        XCTAssertEqual(firstPageETag, "W/\"page1\"", "page 2 must not overwrite the collection validator")
+    }
+
     func testHolidaySyncFailureDropsETagSoNextSyncRefetches() async throws {
         StubURLProtocol.handler = { self.reply($0, status: 200, headers: ["Etag": "W/\"1\""], body: self.holidayJSON) }
         let client = makeClient()

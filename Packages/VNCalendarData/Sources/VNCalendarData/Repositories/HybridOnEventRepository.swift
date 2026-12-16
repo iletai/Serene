@@ -8,6 +8,8 @@ private let logger = Logger(subsystem: "com.iletai.annien", category: "OnEventRe
 public final class HybridOnEventRepository: OnEventRepositoryProtocol, Sendable {
     private static let cacheKey = "onevents_cache_json"
     private static let endpoint = "onevents"
+    /// Must match the key format MicroCMSClient uses to persist the ETag.
+    private static let eTagKey = "microcms_etag_onevents"
     private static let pageSize = 100
     /// microCMS caps the list API at 100 per page; 20 pages is 2000 events, far past any real corpus.
     private static let maxPages = 20
@@ -44,7 +46,14 @@ public final class HybridOnEventRepository: OnEventRepositoryProtocol, Sendable 
                 limit: Self.pageSize,
                 offset: offset
             )
-            guard case .success(let payload, _) = response else { break }
+            guard case .success(let payload, _) = response else {
+                // 304 with no cache (corrupt cache wiped but the ETag survived) would otherwise
+                // serve the bundled seed forever; drop the validator so the next sync refetches.
+                if defaults.data(forKey: Self.cacheKey) == nil {
+                    defaults.removeObject(forKey: Self.eTagKey)
+                }
+                return
+            }
             collected.append(contentsOf: payload.contents.map(\.event))
             guard payload.contents.count == Self.pageSize else { break }
             offset += Self.pageSize
@@ -59,7 +68,7 @@ public final class HybridOnEventRepository: OnEventRepositoryProtocol, Sendable 
         } catch {
             // A stored ETag would turn the next sync into a permanent 304 while the cache is stale.
             logger.error("Failed to encode onevents cache: \(error.localizedDescription)")
-            defaults.removeObject(forKey: "microcms_etag_\(Self.endpoint)")
+            defaults.removeObject(forKey: Self.eTagKey)
         }
     }
 

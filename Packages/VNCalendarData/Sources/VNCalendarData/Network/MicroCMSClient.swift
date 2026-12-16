@@ -69,8 +69,10 @@ public actor MicroCMSClient {
         request.setValue(apiKey, forHTTPHeaderField: "X-MICROCMS-API-KEY")
         request.cachePolicy = .reloadIgnoringLocalCacheData
 
+        // The stored validator belongs to the endpoint's first page only: sending it with a
+        // page offset can yield a 304 for a page we have not fetched, truncating the collection.
         let eTagKey = "microcms_etag_\(endpoint)"
-        if let savedETag = defaults.string(forKey: eTagKey) {
+        if offset == 0, let savedETag = defaults.string(forKey: eTagKey) {
             request.setValue(savedETag, forHTTPHeaderField: "If-None-Match")
         }
 
@@ -94,7 +96,8 @@ public actor MicroCMSClient {
         let decoded = try decoder.decode(T.self, from: data)
 
         let newETag = httpResponse.value(forHTTPHeaderField: "Etag")
-        if let newETag {
+        // Only the first page's validator describes the whole collection.
+        if let newETag, offset == 0 {
             defaults.set(newETag, forKey: eTagKey)
         }
 

@@ -110,6 +110,43 @@ final class UpcomingMilestoneTests: XCTestCase {
         XCTAssertEqual(milestones.filter { $0.kind == .tet }.count, 1)
     }
 
+    func testNonGioRemindersAreNotCountedDown() {
+        let birthdays = [
+            ReminderEvent(title: "Sinh nhật mẹ", category: .birthday, day: 17, month: 12),
+            ReminderEvent(title: "Kỷ niệm cưới", category: .wedding, day: 18, month: 12),
+            ReminderEvent(title: "Cúng lễ", category: .worship, day: 19, month: 12)
+        ]
+
+        let milestones = UpcomingMilestoneBuilder.upcoming(
+            holidays: [],
+            memorials: birthdays,
+            today: date(2026, 12, 16),
+            calendar: calendar,
+            tetTitle: "Tết"
+        )
+
+        XCTAssertTrue(milestones.filter { $0.kind == .memorial }.isEmpty)
+    }
+
+    func testTetFirstThreeDaysDoNotRepeatAsHolidays() {
+        let holidays = [
+            lunarHoliday("Tết Nguyên Đán", day: 1, month: 1),
+            lunarHoliday("Mùng 2 Tết", day: 2, month: 1),
+            lunarHoliday("Mùng 3 Tết", day: 3, month: 1)
+        ]
+
+        let milestones = UpcomingMilestoneBuilder.upcoming(
+            holidays: holidays,
+            memorials: [],
+            today: date(2027, 2, 6),
+            calendar: calendar,
+            tetTitle: "Tết"
+        )
+
+        XCTAssertEqual(milestones.filter { $0.kind == .tet }.count, 1)
+        XCTAssertTrue(milestones.filter { $0.kind == .holiday }.isEmpty)
+    }
+
     func testMemorialCarriesLunarDate() {
         let milestones = UpcomingMilestoneBuilder.upcoming(
             holidays: [],

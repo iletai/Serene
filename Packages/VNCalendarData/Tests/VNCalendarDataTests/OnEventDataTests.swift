@@ -7,12 +7,19 @@ private final class OnEventStubURLProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) static var pageSize: Int = 100
     nonisolated(unsafe) static var total: Int = 0
     nonisolated(unsafe) static var requestCount = 0
+    nonisolated(unsafe) static var replyNotModified = false
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
     override func startLoading() {
         Self.requestCount += 1
+        if Self.replyNotModified {
+            let response = HTTPURLResponse(url: request.url!, statusCode: 304, httpVersion: nil, headerFields: nil)!
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocolDidFinishLoading(self)
+            return
+        }
         let offset = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?
             .queryItems?.first { $0.name == "offset" }?.value.flatMap(Int.init) ?? 0
         let limit = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?
@@ -63,6 +70,7 @@ final class OnEventDataTests: XCTestCase {
         OnEventStubURLProtocol.requestCount = 0
         OnEventStubURLProtocol.pageSize = 100
         OnEventStubURLProtocol.total = 0
+        OnEventStubURLProtocol.replyNotModified = false
     }
 
     func testDTODecodesBothCategoryShapes() throws {
@@ -116,6 +124,28 @@ final class OnEventDataTests: XCTestCase {
         XCTAssertEqual(OnEventStubURLProtocol.requestCount, 2, "107 items at 100 per page is two requests")
         let count = try await repo.fetchOnEvents().count
         XCTAssertEqual(count, 107)
+    }
+
+    func testNotModifiedWithoutCacheDropsETagSoNextSyncRefetches() async throws {
+        let defaults = try makeDefaults()
+        defaults.set("W/\"stale\"", forKey: "microcms_etag_onevents")
+        OnEventStubURLProtocol.replyNotModified = true
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [OnEventStubURLProtocol.self]
+        let repo = HybridOnEventRepository(
+            client: MicroCMSClient(
+                serviceDomain: "annien",
+                apiKey: "key",
+                session: URLSession(configuration: config),
+                defaultsSuiteName: suiteName
+            ),
+            defaults: defaults
+        )
+
+        try await repo.synchronizeRemoteContent()
+
+        XCTAssertNil(defaults.string(forKey: "microcms_etag_onevents"),
+                     "a 304 with no cache would otherwise freeze the bundle seed forever")
     }
 
     func testSyncKeepsCacheWhenRemoteReturnsNothing() async throws {
