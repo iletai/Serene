@@ -8,7 +8,7 @@ public enum OnEventCategory: String, Codable, Sendable, CaseIterable {
 }
 
 /// A historical or cultural event that happened on a recurring solar day/month.
-public struct OnEvent: Identifiable, Hashable, Sendable {
+public struct OnEvent: Identifiable, Hashable, Codable, Sendable {
     public let id: String
     public let day: Int
     public let month: Int
