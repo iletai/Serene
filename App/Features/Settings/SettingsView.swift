@@ -47,7 +47,7 @@ public struct SettingsView: View {
             .padding(.top, VNSpacing.md)
             .padding(.bottom, VNSpacing.xxl)
         }
-        .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+        .vnAmbientBackground(.calendar)
         .vnNavBar(title: String(localized: "tab.settings")) {
             // Settings is the root of its own sheet container, so the sheet-level dismiss closes it.
             VNDismissButton(style: .text(String(localized: "settings.action.done"))) { dismiss() }
@@ -274,7 +274,7 @@ public struct AppearanceLanguageSettingsView: View {
             .padding(.top, VNSpacing.md)
             .padding(.bottom, VNSpacing.xxl)
         }
-        .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+        .vnAmbientBackground(.calendar)
         .vnNavBar(title: String(localized: "settings.display.title"))
     }
 
@@ -401,7 +401,7 @@ public struct DataBackupSettingsView: View {
             .padding(.top, VNSpacing.md)
             .padding(.bottom, VNSpacing.xxl)
         }
-        .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+        .vnAmbientBackground(.calendar)
         .vnNavBar(title: String(localized: "settings.data.header"))
         .task {
             if viewModel == nil {
@@ -446,7 +446,7 @@ public struct PrivacySecuritySettingsView: View {
             .padding(.top, VNSpacing.md)
             .padding(.bottom, VNSpacing.xxl)
         }
-        .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+        .vnAmbientBackground(.calendar)
         .vnNavBar(title: String(localized: "settings.privacy.header"))
     }
 }
@@ -469,7 +469,7 @@ public struct AboutSettingsView: View {
             .padding(.top, VNSpacing.md)
             .padding(.bottom, VNSpacing.xxl)
         }
-        .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+        .vnAmbientBackground(.calendar)
         .vnNavBar(title: String(localized: "settings.about.header"))
     }
 

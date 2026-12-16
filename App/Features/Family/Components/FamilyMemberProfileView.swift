@@ -34,7 +34,7 @@ struct FamilyMemberProfileView: View {
             }
         }
         .padding(.top, VNSpacing.lg)
-        .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+        .vnAmbientBackground(.family)
     }
 
     // MARK: - Hero

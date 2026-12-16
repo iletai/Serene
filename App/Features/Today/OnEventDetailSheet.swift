@@ -34,7 +34,7 @@ struct OnEventDetailSheet: View {
             }
             .padding(VNSpacing.screenMargin)
         }
-        .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+        .vnAmbientBackground(.memorial)
     }
 
     private var categoryTitle: String {

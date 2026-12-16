@@ -69,7 +69,7 @@ public struct CalendarSettingsView: View {
             .padding(.top, VNSpacing.xl)
             .padding(.bottom, VNSpacing.xxl)
         }
-        .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+        .vnAmbientBackground(.calendar)
         .vnNavBar(title: String(localized: "settings.calendar.title"))
     }
 

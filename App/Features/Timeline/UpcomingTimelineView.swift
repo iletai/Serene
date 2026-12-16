@@ -39,7 +39,7 @@ public struct UpcomingTimelineView: View {
             }
             .padding(.top, VNSpacing.sm)
         }
-        .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+        .background(VNAmbientBackground(scene: .memorial))
         .task {
             if viewModel == nil {
                 viewModel = activeViewModel

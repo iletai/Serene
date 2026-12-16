@@ -68,7 +68,7 @@ public struct CalendarMainView: View {
             .padding(.top, VNSpacing.sm)
             .padding(.bottom, VNSpacing.sectionGap)
         }
-        .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+        .background(VNAmbientBackground(scene: .calendar))
         .safeAreaInset(edge: .top, spacing: 0) {
             topNavigationHeader(vm: vm)
         }

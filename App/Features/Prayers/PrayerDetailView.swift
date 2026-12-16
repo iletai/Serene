@@ -65,7 +65,7 @@ public struct PrayerDetailView: View {
                 .padding(.top, VNSpacing.md)
                 .padding(.bottom, VNSpacing.xxl)
             }
-            .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+            .vnAmbientBackground(.memorial)
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Color.vnBackgroundPrimary.opacity(0.9), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)

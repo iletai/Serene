@@ -26,7 +26,7 @@ public struct PrayerLibraryView: View {
                 }
                 .padding(.bottom, VNSpacing.xxl)
             }
-            .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+            .vnAmbientBackground(.memorial)
             .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $vm.selectedPrayer) { prayer in
                 PrayerDetailView(prayer: prayer)

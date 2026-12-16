@@ -48,7 +48,7 @@ public struct FamilyHierarchyView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+        .background(VNAmbientBackground(scene: .family))
         .sheet(
             item: Binding(get: { vm.selectedMember }, set: { vm.selectedMember = $0 }),
             onDismiss: openPendingReminder
