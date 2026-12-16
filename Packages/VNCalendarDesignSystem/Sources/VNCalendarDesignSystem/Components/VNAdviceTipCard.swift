@@ -106,7 +106,7 @@ public struct VNAdviceTipCard: View {
     }
 
     /// Each advice symbol keeps its own short idle beat, as in the prototype:
-    /// star twinkles, leaf sways, sun turns slowly, moon bobs.
+    /// star twinkles, leaf sways, compass swings, sun turns slowly, moon bobs.
     @ViewBuilder
     private var animatedIcon: some View {
         switch card.icon {
@@ -114,6 +114,8 @@ public struct VNAdviceTipCard: View {
             baseIcon.vnTwinkle()
         case "leaf.fill":
             baseIcon.vnSway(anchor: .bottomLeading)
+        case "safari.fill":
+            baseIcon.vnSwing()
         case "sun.max.fill":
             baseIcon.vnSpinSlow()
         case "moon.stars.fill":

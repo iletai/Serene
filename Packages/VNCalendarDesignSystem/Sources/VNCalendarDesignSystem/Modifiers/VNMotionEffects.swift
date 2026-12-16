@@ -42,7 +42,8 @@ private struct VNSwayModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .rotationEffect(.degrees(leaned ? to : from), anchor: anchor)
+            // Reduce Motion keeps the symbol upright: the prototype drops the keyframe instead of freezing it mid-tilt.
+            .rotationEffect(.degrees(reduceMotion ? 0 : (leaned ? to : from)), anchor: anchor)
             .onAppear {
                 guard !reduceMotion, !leaned else { return }
                 withAnimation(.easeInOut(duration: VNMotion.Loop.sway / 2).repeatForever(autoreverses: true)) {
@@ -177,6 +178,9 @@ private enum VNSwingPhase: CaseIterable {
 private struct VNSwingModifier: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// Prototype: 60% rest, then -22° → 16° → -6° → 0° in 10% steps of the 4.4s cycle.
+    private static let step = VNMotion.Loop.swing * 0.1
+
     @ViewBuilder
     func body(content: Content) -> some View {
         if reduceMotion {
@@ -190,7 +194,9 @@ private struct VNSwingModifier: ViewModifier {
                 case .settle: view.rotationEffect(.degrees(-6))
                 }
             } animation: { phase in
-                phase == .rest ? .easeInOut(duration: 1.6) : .easeInOut(duration: 0.35)
+                phase == .rest
+                    ? .easeInOut(duration: VNMotion.Loop.swing - 3 * Self.step)
+                    : .easeInOut(duration: Self.step)
             }
         }
     }
