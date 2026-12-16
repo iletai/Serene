@@ -44,7 +44,8 @@ public actor MicroCMSClient {
 
     public func fetchList<T: Decodable & Sendable>(
         endpoint: String,
-        limit: Int = 100
+        limit: Int = 100,
+        offset: Int = 0
     ) async throws -> MicroCMSResponse<T> {
         guard !serviceDomain.isEmpty, !apiKey.isEmpty else {
             throw MicroCMSError.configurationMissing
@@ -54,6 +55,11 @@ public actor MicroCMSClient {
             throw URLError(.badURL)
         }
         components.queryItems = [URLQueryItem(name: "limit", value: "\(limit)")]
+        // Only sent when paging: the first page's URL stays byte-identical to pre-offset builds,
+        // so stored ETags keep matching.
+        if offset > 0 {
+            components.queryItems?.append(URLQueryItem(name: "offset", value: "\(offset)"))
+        }
 
         guard let url = components.url else {
             throw URLError(.badURL)

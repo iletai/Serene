@@ -94,6 +94,23 @@ final class MicroCMSClientTests: XCTestCase {
         XCTAssertNil(sentETag)
     }
 
+    func testFetchListSendsOffsetQueryItemOnlyWhenPaging() async throws {
+        nonisolated(unsafe) var capturedURL: URL?
+        StubURLProtocol.handler = {
+            capturedURL = $0.url
+            return self.reply($0, status: 200, body: self.holidayJSON)
+        }
+
+        let client = makeClient()
+        let _: MicroCMSResponse<MicroCMSHolidayListResponse> = try await client.fetchList(endpoint: "holidays", offset: 0)
+        XCTAssertNil(URLComponents(url: try XCTUnwrap(capturedURL), resolvingAgainstBaseURL: false)?
+            .queryItems?.first { $0.name == "offset" })
+
+        let _: MicroCMSResponse<MicroCMSHolidayListResponse> = try await client.fetchList(endpoint: "holidays", limit: 100, offset: 200)
+        XCTAssertEqual(URLComponents(url: try XCTUnwrap(capturedURL), resolvingAgainstBaseURL: false)?
+            .queryItems?.first { $0.name == "offset" }?.value, "200")
+    }
+
     func testHolidaySyncFailureDropsETagSoNextSyncRefetches() async throws {
         StubURLProtocol.handler = { self.reply($0, status: 200, headers: ["Etag": "W/\"1\""], body: self.holidayJSON) }
         let client = makeClient()
