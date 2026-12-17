@@ -22,7 +22,7 @@ public struct VNGroupCard<Content: View>: View {
         VStack(spacing: 0) {
             content
         }
-        .background(Color.vnBackgroundSecondary)
+        .background { VNPaperCardBackground() }
         .clipShape(RoundedRectangle(cornerRadius: VNCornerRadius.card, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: VNCornerRadius.card, style: .continuous)

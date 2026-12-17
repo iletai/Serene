@@ -65,7 +65,8 @@ public struct TodayDashboardCard: View {
             hoursLine
             quoteLine
         }
-        .background(Color.vnBackgroundSecondary)
+        // Wash only: this card's giant numeral must stay on clean paper.
+        .vnPaperCard(artwork: false)
         .clipShape(RoundedRectangle(cornerRadius: VNCard<EmptyView>.defaultCornerRadius, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: VNCard<EmptyView>.defaultCornerRadius, style: .continuous)

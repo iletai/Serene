@@ -52,12 +52,8 @@ public struct CalendarMainView: View {
                     onAddReminderForSelectedDate: { presentReminderForm(vm: vm) }
                 )
                 .background {
-                    ZStack {
-                        Color.vnSurfaceElevated
-                        // Folk artwork lives inside the calendar card, never behind the whole screen.
-                        // Low enough to read as a watermark under the numerals.
-                        VNAmbientArtwork(scene: .calendar, opacity: 0.24)
-                    }
+                    // Artwork lives inside the calendar card, faded at the edges by the paper wash.
+                    VNPaperBackground()
                 }
                 .clipShape(RoundedRectangle(cornerRadius: VNCard<EmptyView>.defaultCornerRadius))
                 .overlay(

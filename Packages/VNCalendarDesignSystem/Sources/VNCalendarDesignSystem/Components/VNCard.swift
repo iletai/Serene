@@ -62,11 +62,14 @@ public struct VNCard<Content: View>: View {
     }
 
     public var body: some View {
-        let cardShape = RoundedRectangle(cornerRadius: cornerRadius)
+        let cardShape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
 
         let baseCard = content
             .padding(padding)
-            .background(backgroundColor)
+            .background {
+                // Gradient paper + masked motif; falls back to plain paper when no scene is declared.
+                VNPaperCardBackground(paper: backgroundColor)
+            }
             .clipShape(cardShape)
             .overlay(
                 cardShape

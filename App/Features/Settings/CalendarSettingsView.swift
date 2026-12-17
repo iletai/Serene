@@ -341,7 +341,7 @@ public struct CalendarSettingsView: View {
         VStack(spacing: 0) {
             content()
         }
-        .background(Color.vnBackgroundSecondary)
+        .vnPaperCard()
         .clipShape(RoundedRectangle(cornerRadius: VNCornerRadius.card, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: VNCornerRadius.card, style: .continuous)

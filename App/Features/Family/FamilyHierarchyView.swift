@@ -242,7 +242,7 @@ public struct FamilyHierarchyView: View {
         .frame(maxWidth: .infinity)
         .padding(.horizontal, VNSpacing.cardPadding)
         .padding(.vertical, VNSpacing.xxl)
-        .background(Color.vnBackgroundSecondary)
+        .vnPaperCard()
         .clipShape(RoundedRectangle(cornerRadius: VNCornerRadius.card))
         .overlay(
             RoundedRectangle(cornerRadius: VNCornerRadius.card)

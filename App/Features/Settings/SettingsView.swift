@@ -438,7 +438,7 @@ public struct PrivacySecuritySettingsView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(VNSpacing.cardPadding)
-                    .background(Color.vnBackgroundSecondary)
+                    .vnPaperCard()
                     .clipShape(RoundedRectangle(cornerRadius: VNCornerRadius.card, style: .continuous))
                 }
             }

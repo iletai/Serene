@@ -136,7 +136,8 @@ struct FamilyMemberProfileView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(VNSpacing.lg)
-        .background(Color.vnBackgroundSecondary, in: RoundedRectangle(cornerRadius: 18))
+        .vnPaperCard()
+        .clipShape(RoundedRectangle(cornerRadius: 18))
         .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Color.vnBorderSubtle, lineWidth: VNBorderWidth.hairline))
         .shadow(color: VNShadow.card.color, radius: VNShadow.card.radius, y: VNShadow.card.y)
         .accessibilityElement(children: .combine)

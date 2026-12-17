@@ -73,13 +73,15 @@ public struct VNYearCalendarView: View {
         }
         .padding(VNSpacing.sm)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // Translucent paper keeps the card's artwork a watermark behind the numerals, and gives each
-        // month a visible edge so the 2-column grid reads as twelve cards rather than one grid.
-        .background(Color.vnBackgroundSecondary.opacity(0.78), in: RoundedRectangle(cornerRadius: VNCornerRadius.card))
+        // Translucent paper keeps the calendar card's artwork a watermark behind the numerals, and
+        // gives each month a visible edge so the 2-column grid reads as twelve cards, not one grid.
+        .background {
+            VNPaperBackground(paper: Color.vnBackgroundSecondary, paperOpacity: 0.92, artwork: false)
+        }
         .clipShape(RoundedRectangle(cornerRadius: VNCornerRadius.card))
         .overlay(
             RoundedRectangle(cornerRadius: VNCornerRadius.card)
-                .stroke(Color.vnBorderSubtle.opacity(0.6), lineWidth: VNBorderWidth.hairline)
+                .stroke(Color.vnAccentImperialGold.opacity(0.22), lineWidth: VNBorderWidth.hairline)
         )
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(monthModel.monthName)

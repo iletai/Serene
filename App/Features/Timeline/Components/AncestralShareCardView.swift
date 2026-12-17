@@ -199,7 +199,7 @@ public struct AncestralShareCardView: View {
             .padding(.bottom, VNSpacing.sm)
         }
         .padding(VNSpacing.xl)
-        .background(Color.vnBackgroundSecondary)
+        .vnPaperCard()
         .clipShape(RoundedRectangle(cornerRadius: VNCornerRadius.card))
         .overlay(
             RoundedRectangle(cornerRadius: VNCornerRadius.card)
