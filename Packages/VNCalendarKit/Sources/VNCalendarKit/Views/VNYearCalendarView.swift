@@ -11,9 +11,10 @@ public struct VNYearCalendarView: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// 3 columns by default; 2 from XXL up so month names and day numerals never truncate.
+    /// Two columns: at three, each cell is ~12pt wide and two-digit days touch, so the grid reads as
+    /// one run of digits. Two keeps seven equal columns legible; XXXL drops to one.
     private var columns: [GridItem] {
-        let count = dynamicTypeSize >= .xxLarge ? 2 : 3
+        let count = dynamicTypeSize >= .accessibility1 ? 1 : 2
         return Array(repeating: GridItem(.flexible(), spacing: VNSpacing.sm, alignment: .top), count: count)
     }
 
@@ -54,18 +55,27 @@ public struct VNYearCalendarView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
 
-            // Day grid is capped at xLarge so 7 numerals always fit a column; the card itself reflows to 2 columns.
-            let dayColumns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
-            LazyVGrid(columns: dayColumns, spacing: VNSpacing.space2) {
-                ForEach(monthModel.days) { day in
-                    miniDayCell(day: day, targetMonth: monthModel.month)
+            // Fixed 6x7 rows of equal-width cells: a LazyVGrid collapses its flexible columns to
+            // intrinsic width here, which ran the numerals together instead of forming a grid.
+            VStack(spacing: 1) {
+                ForEach(0..<6, id: \.self) { row in
+                    HStack(spacing: 0) {
+                        ForEach(0..<7, id: \.self) { column in
+                            miniDayCell(
+                                day: day(at: row * 7 + column, in: monthModel),
+                                targetMonth: monthModel.month
+                            )
+                        }
+                    }
                 }
             }
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
         .padding(VNSpacing.sm)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.vnBackgroundSecondary)
+        // Translucent paper keeps the card's artwork a watermark behind the numerals, and gives each
+        // month a visible edge so the 2-column grid reads as twelve cards rather than one grid.
+        .background(Color.vnBackgroundSecondary.opacity(0.78), in: RoundedRectangle(cornerRadius: VNCornerRadius.card))
         .clipShape(RoundedRectangle(cornerRadius: VNCornerRadius.card))
         .overlay(
             RoundedRectangle(cornerRadius: VNCornerRadius.card)
@@ -76,32 +86,45 @@ public struct VNYearCalendarView: View {
         .accessibilityAddTraits(.isButton)
     }
 
+    /// The model already starts the grid on the Monday of the first week, so index 0 is that Monday.
+    private func day(at index: Int, in monthModel: VNYearMonthModel) -> VNCalendarDayModel? {
+        monthModel.days.indices.contains(index) ? monthModel.days[index] : nil
+    }
+
     /// Day numeral only: today = gold fill, selected = red fill, memorial = dot. Days outside the month are blank.
+    /// Every cell is a zero-ideal-width `Color.clear` with the numeral in an overlay, so the seven
+    /// columns split the card width equally instead of sizing to each digit string.
     @ViewBuilder
-    private func miniDayCell(day: VNCalendarDayModel, targetMonth: Int) -> some View {
-        if day.solarMonth == targetMonth {
-            let isSelected = day.dateKey == selectedDateKey
-            let hasMemorial = day.hasAncestorDeathAnniversary || !day.anniversaries.isEmpty
-            Text("\(day.solarDay)")
-                .font(.system(.caption2).weight((isSelected || day.isToday) ? .bold : .regular))
-                .foregroundColor(isSelected ? .vnOnAccent : .vnTextPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .frame(maxWidth: .infinity, minHeight: 18)
-                .background(
-                    isSelected ? Color.vnAccentHeritageRed :
-                    (day.isToday ? Color.vnAccentRedSurface : Color.clear)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: VNCornerRadius.micro))
-                .overlay(alignment: .bottom) {
-                    if hasMemorial {
-                        Circle()
-                            .fill(isSelected ? Color.vnOnAccent : Color.vnAccentHeritageRed)
-                            .frame(width: 3, height: 3)
-                    }
+    private func miniDayCell(day: VNCalendarDayModel?, targetMonth: Int) -> some View {
+        let model = (day?.solarMonth == targetMonth) ? day : nil
+        let isSelected = model?.dateKey == selectedDateKey
+        let hasMemorial = model.map { $0.hasAncestorDeathAnniversary || !$0.anniversaries.isEmpty } ?? false
+
+        Color.clear
+            .frame(maxWidth: .infinity, minHeight: 20)
+            .background {
+                if isSelected {
+                    RoundedRectangle(cornerRadius: VNCornerRadius.micro).fill(Color.vnAccentHeritageRed)
+                } else if model?.isToday == true {
+                    RoundedRectangle(cornerRadius: VNCornerRadius.micro).fill(Color.vnAccentRedSurface)
                 }
-        } else {
-            Color.clear.frame(height: 18)
-        }
+            }
+            .overlay {
+                if let model {
+                    Text("\(model.solarDay)")
+                        .font(.vnDisplay(.caption2, weight: (isSelected || model.isToday) ? .bold : .regular))
+                        .monospacedDigit()
+                        .foregroundColor(isSelected ? .vnOnAccent : .vnTextPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if hasMemorial {
+                    Circle()
+                        .fill(isSelected ? Color.vnOnAccent : Color.vnAccentHeritageRed)
+                        .frame(width: 3, height: 3)
+                }
+            }
     }
 }

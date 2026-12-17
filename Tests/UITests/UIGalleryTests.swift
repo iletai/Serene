@@ -22,6 +22,27 @@ final class UIGalleryTests: XCTestCase {
         gallery("calendar", route: "calendar", anchor: "Lịch Ngày", scrollsToBottom: true)
     }
 
+    /// The calendar card sits below the fold; shoot the month card scrolled into frame so the in-card
+    /// artwork is reviewable.
+    func testCalendarCard() {
+        gallery("calendar-card", route: "calendar", anchor: "Lịch Ngày") { app in
+            let month = app.buttons["Tháng"]
+            if month.waitForExistence(timeout: 15) { month.tap() }
+            let scrollView = app.scrollViews.firstMatch
+            if scrollView.exists { scrollView.swipeUp(velocity: .fast) }
+        }
+    }
+
+    func testCalendarYear() {
+        gallery("calendar-year", route: "calendar", anchor: "Lịch Ngày") { app in
+            let year = app.buttons["Năm"]
+            if year.waitForExistence(timeout: 15) { year.tap() }
+            // The grid starts below the translated header; bring the first month rows into the frame.
+            let scrollView = app.scrollViews.firstMatch
+            if scrollView.exists { scrollView.swipeUp(velocity: .fast) }
+        }
+    }
+
     func testTodayCard() {
         for variant in Variant.allCases {
             let app = launch(variant, route: "calendar")

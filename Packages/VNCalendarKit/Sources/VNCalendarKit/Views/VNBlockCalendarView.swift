@@ -71,7 +71,7 @@ public struct VNBlockCalendarView: View {
                     .padding(.bottom, VNSpacing.sm)
             }
             .padding(.horizontal, VNSpacing.xl)
-            .background(Color.vnBackgroundSecondary)
+            // No fill: the calendar card supplies the paper and its artwork behind this block.
         }
         .clipShape(RoundedRectangle(cornerRadius: VNCornerRadius.card))
         .overlay(

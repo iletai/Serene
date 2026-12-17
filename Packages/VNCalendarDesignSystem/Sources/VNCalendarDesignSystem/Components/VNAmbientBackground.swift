@@ -1,9 +1,8 @@
 import SwiftUI
 
-/// Ambient artwork behind a screen: one tiled folk motif at two scales plus a soft top glow, so a
-/// flat background reads as a scene instead of an empty canvas. Never intercepts touches; the drift
-/// is dropped under Reduce Motion. Tiles are template images, so the stroke takes a brand tint.
-public struct VNAmbientBackground: View {
+/// Tiled folk motif for one scene, meant to be painted *inside* a card and clipped to its shape.
+/// Template images take a brand tint; the drift is dropped under Reduce Motion.
+public struct VNAmbientArtwork: View {
     /// Motif family: lịch bloc + sun for the calendar, lotus + incense for giỗ, a sprouting tree for
     /// the gia phả screens.
     public enum Scene: Sendable {
@@ -13,27 +12,24 @@ public struct VNAmbientBackground: View {
     }
 
     public let scene: Scene
+    public let opacity: Double
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var drifted = false
 
-    public init(scene: Scene) {
+    public init(scene: Scene, opacity: Double = 0.5) {
         self.scene = scene
+        self.opacity = opacity
     }
 
     public var body: some View {
         ZStack {
-            Color.vnBackgroundPrimary
-
-            tiled(scale: 1.7, tint: fineTint, opacity: isDark ? 0.22 : 0.15)
+            tiled(scale: 1.7, tint: fineTint, opacity: opacity * 0.6)
                 .offset(x: drifted ? -14 : 14, y: drifted ? 8 : -8)
 
-            tiled(scale: 1, tint: broadTint, opacity: isDark ? 0.40 : 0.26)
+            tiled(scale: 1, tint: broadTint, opacity: opacity)
                 .offset(y: drifted ? 22 : -22)
-
-            glow
         }
-        .ignoresSafeArea()
         .accessibilityHidden(true)
         .onAppear {
             guard !reduceMotion else { return }
@@ -56,20 +52,6 @@ public struct VNAmbientBackground: View {
             .opacity(opacity)
             .clipped()
             .allowsHitTesting(false)
-    }
-
-    private var glow: some View {
-        RadialGradient(
-            colors: [
-                Color.vnAccentImperialGold.opacity(isDark ? 0.10 : 0.07),
-                Color.vnAccentHeritageRed.opacity(isDark ? 0.06 : 0.03),
-                .clear
-            ],
-            center: .top,
-            startRadius: 0,
-            endRadius: 520
-        )
-        .allowsHitTesting(false)
     }
 
     private var isDark: Bool { colorScheme == .dark }
@@ -95,9 +77,43 @@ public struct VNAmbientBackground: View {
     }
 }
 
+/// Screen backdrop: the flat ground plus a soft top glow. Deliberately no pattern - artwork belongs
+/// in the cards, not behind every label.
+public struct VNAmbientBackground: View {
+    public let scene: VNAmbientArtwork.Scene
+    @Environment(\.colorScheme) private var colorScheme
+
+    public init(scene: VNAmbientArtwork.Scene) {
+        self.scene = scene
+    }
+
+    public var body: some View {
+        ZStack {
+            Color.vnBackgroundPrimary
+            glow
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+
+    private var glow: some View {
+        RadialGradient(
+            colors: [
+                Color.vnAccentImperialGold.opacity(colorScheme == .dark ? 0.10 : 0.07),
+                Color.vnAccentHeritageRed.opacity(colorScheme == .dark ? 0.06 : 0.03),
+                .clear
+            ],
+            center: .top,
+            startRadius: 0,
+            endRadius: 520
+        )
+        .allowsHitTesting(false)
+    }
+}
+
 public extension View {
-    /// Paints the scene's ambient artwork behind this screen, edge to edge.
-    func vnAmbientBackground(_ scene: VNAmbientBackground.Scene) -> some View {
+    /// Paints the scene's screen backdrop behind this screen, edge to edge.
+    func vnAmbientBackground(_ scene: VNAmbientArtwork.Scene) -> some View {
         background(VNAmbientBackground(scene: scene))
     }
 }
