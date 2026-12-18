@@ -1,6 +1,7 @@
 name: Upload App Store screenshots
 
-# Uploads the framed screenshots committed in fastlane/screenshots/vi (no capture, no binary, no metadata).
+# Uploads the framed screenshots in fastlane/screenshots/vi to the editable App Store version,
+# creating the next patch version (live + 0.0.1) when none is open. No binary, no metadata, no submit.
 on:
   push:
     branches: ['feat/asc-screenshots']
@@ -22,10 +23,29 @@ jobs:
         with:
           ruby-version: '3.3'
           bundler-cache: true
-      - name: Upload screenshots (overwrite)
-        run: bundle exec fastlane screenshots capture:false upload:true
+      - name: Upload screenshots to editable version
         env:
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_CONTENT_BASE64: ${{ secrets.ASC_KEY_CONTENT_BASE64 }}
+        run: |
+          set -euo pipefail
+          key="$RUNNER_TEMP/asc_key.json"
+          ruby -rjson -e 'File.write(ARGV[0], JSON.dump(key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"], key: ENV["ASC_KEY_CONTENT_BASE64"], is_key_content_base64: true, in_house: false), perm: 0o600)' "$key"
+          version=$(bundle exec ruby -e '
+            require "spaceship"
+            Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(filepath: ARGV[0])
+            app = Spaceship::ConnectAPI::App.find("com.iletai.annien") or abort "no app"
+            edit = app.get_edit_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS)
+            if edit
+              puts edit.version_string
+            else
+              live = app.get_live_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS) or abort "no live version"
+              parts = live.version_string.split(".").map(&:to_i); parts << 0 while parts.size < 3; parts[2] += 1
+              puts parts.join(".")
+            end' "$key")
+          echo "Target App Store version: $version"
+          bundle exec fastlane deliver --api_key_path "$key" --app_identifier com.iletai.annien --platform ios \
+            --app_version "$version" --skip_binary_upload true --skip_metadata true --skip_app_version_update false \
+            --screenshots_path ./fastlane/screenshots --overwrite_screenshots true \
+            --submit_for_review false --run_precheck_before_submit false --force true
