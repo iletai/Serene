@@ -42,7 +42,7 @@ jobs:
       group: ui-gallery-${{ github.workflow }}-${{ github.ref }}
       cancel-in-progress: true
     env:
-      SIMULATOR: ${{ inputs.simulator || 'iPhone 16 Pro' }}
+      SIMULATOR: ${{ inputs.simulator || 'iPhone 17 Pro Max' }}
       LOCALE: ${{ inputs.locale || 'vi' }}
       SCHEME: ${{ inputs.scheme || 'AnNien-Dev' }}
       CONFIGURATION: ${{ inputs.configuration || 'Debug-Development' }}
@@ -72,12 +72,16 @@ jobs:
           import json, os, sys
           devices = [d for ds in json.load(sys.stdin)["devices"].values() for d in ds]
           exact = [d for d in devices if d["name"] == os.environ["SIMULATOR"]]
-          chosen = (exact or [d for d in devices if d["name"].startswith("iPhone")])[0]
+          promax = [d for d in devices if d["name"].startswith("iPhone") and d["name"].endswith("Pro Max")]
+          chosen = (exact or sorted(promax, key=lambda d: d["name"])[-1:] or [d for d in devices if d["name"].startswith("iPhone")])[0]
           print(chosen["udid"], chosen["name"], sep="|")')
           echo "SIM_UDID=${udid%%|*}" >> "$GITHUB_ENV"
           echo "SIM_NAME=${udid#*|}" >> "$GITHUB_ENV"
           xcrun simctl boot "${udid%%|*}" || true
           xcrun simctl bootstatus "${udid%%|*}" -b
+          # App Store look: 9:41, full bars, full battery.
+          xcrun simctl status_bar "${udid%%|*}" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 --operatorName "" --batteryState charged --batteryLevel 100 || true
       - name: Run UIGalleryTests
         # A failing test still leaves screenshots (they show the bug); the gallery is built either way.
         continue-on-error: true
@@ -124,6 +128,24 @@ jobs:
           git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit --quiet -m "ui-gallery: run $GITHUB_RUN_ID"
           git -c http.extraheader="$auth" push --quiet --force "$remote" flat:ui-gallery
+      - name: Publish full-res screenshots to branch asc-raw
+        # Raw App Store screenshots (light + dark) for the marketing frames; one orphan commit per run.
+        if: always() && env.CAN_PUBLISH == 'true' && hashFiles('build/ui-gallery/full/*') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          remote="https://github.com/$GITHUB_REPOSITORY.git"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64)"
+          pub=$(mktemp -d)
+          git init --quiet -b asc-raw "$pub"
+          mkdir -p "$pub/full"
+          cp "$OUT"/full/*--light.png "$OUT"/full/*--dark.png "$pub/full/" 2>/dev/null || true
+          printf '%s\n' "$SIM_NAME" "$GITHUB_SHA" > "$pub/full/SOURCE.txt"
+          cd "$pub"
+          git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit --quiet -m "asc-raw: run $GITHUB_RUN_ID"
+          git -c http.extraheader="$auth" push --quiet --force "$remote" asc-raw:asc-raw
       - name: Upload gallery artifact
         if: always() && hashFiles('build/ui-gallery/index.html') != ''
         uses: actions/upload-artifact@v4
