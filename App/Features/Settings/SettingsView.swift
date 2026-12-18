@@ -257,7 +257,7 @@ public struct AppearanceLanguageSettingsView: View {
                         themeRow(2, title: String(localized: "settings.appearance.dark"))
                     }
                 }
-
+                AppIconPickerSection()
                 VStack(alignment: .leading, spacing: VNSpacing.sm) {
                     VNGroupHeader(String(localized: "settings.language.header"))
                     VNGroupCard {

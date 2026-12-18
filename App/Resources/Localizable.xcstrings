@@ -12223,6 +12223,91 @@
           }
         }
       }
+    },
+    "settings.app_icon.header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Icon"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biểu Tượng Ứng Dụng"
+          }
+        }
+      }
+    },
+    "settings.app_icon.default": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full-Moon Calendar"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tờ lịch Rằm"
+          }
+        }
+      }
+    },
+    "settings.app_icon.moon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moon and Lantern"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trăng và đèn lồng"
+          }
+        }
+      }
+    },
+    "settings.app_icon.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The new icon shows on your Home Screen right away."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biểu tượng mới hiện ngay trên màn hình chính."
+          }
+        }
+      }
+    },
+    "settings.app_icon.lantern": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lantern in the Moon"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đèn lồng trong trăng"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
