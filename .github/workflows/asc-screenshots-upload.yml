@@ -1,0 +1,31 @@
+name: Upload App Store screenshots
+
+# Uploads the framed screenshots committed in fastlane/screenshots/vi (no capture, no binary, no metadata).
+on:
+  push:
+    branches: ['feat/asc-screenshots']
+    paths: ['fastlane/screenshots/**', '.github/workflows/asc-screenshots-upload.yml']
+  workflow_dispatch:
+
+jobs:
+  upload:
+    runs-on: macos-26
+    environment: production
+    concurrency:
+      group: appstore-${{ github.repository }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f  # v1.345.0
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      - name: Upload screenshots (overwrite)
+        run: bundle exec fastlane screenshots capture:false upload:true
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_CONTENT_BASE64: ${{ secrets.ASC_KEY_CONTENT_BASE64 }}
