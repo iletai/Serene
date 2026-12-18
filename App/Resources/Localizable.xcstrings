@@ -12247,13 +12247,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lantern in the Moon"
+            "value": "Full-Moon Calendar"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đèn lồng trong trăng"
+            "value": "Tờ lịch Rằm"
           }
         }
       }
@@ -12275,23 +12275,6 @@
         }
       }
     },
-    "settings.app_icon.calendar": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Full-Moon Calendar"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tờ lịch Rằm"
-          }
-        }
-      }
-    },
     "settings.app_icon.footer": {
       "extractionState": "manual",
       "localizations": {
@@ -12305,6 +12288,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Biểu tượng mới hiện ngay trên màn hình chính."
+          }
+        }
+      }
+    },
+    "settings.app_icon.lantern": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lantern in the Moon"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đèn lồng trong trăng"
           }
         }
       }

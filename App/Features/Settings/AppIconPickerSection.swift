@@ -8,34 +8,34 @@ private let appIconLogger = Logger(subsystem: "com.iletai.annien", category: "Ap
 
 /// Alternate Home Screen icons. Names must match ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES in project.yml.
 enum AppIconOption: String, CaseIterable, Identifiable {
-    case lantern
+    case calendar
     case moon = "AppIcon-Moon"
-    case calendar = "AppIcon-Calendar"
+    case lantern = "AppIcon-Lantern"
 
     var id: String { rawValue }
 
     /// nil selects the primary AppIcon.
-    var alternateIconName: String? { self == .lantern ? nil : rawValue }
+    var alternateIconName: String? { self == .calendar ? nil : rawValue }
 
     var titleKey: String.LocalizationValue {
         switch self {
-        case .lantern: return "settings.app_icon.default"
+        case .calendar: return "settings.app_icon.default"
         case .moon: return "settings.app_icon.moon"
-        case .calendar: return "settings.app_icon.calendar"
+        case .lantern: return "settings.app_icon.lantern"
         }
     }
 
     var previewImage: String {
         switch self {
-        case .lantern: return "IconPreview-Default"
+        case .calendar: return "IconPreview-Default"
         case .moon: return "IconPreview-Moon"
-        case .calendar: return "IconPreview-Calendar"
+        case .lantern: return "IconPreview-Lantern"
         }
     }
 
     static var current: AppIconOption {
-        guard let name = UIApplication.shared.alternateIconName else { return .lantern }
-        return AppIconOption(rawValue: name) ?? .lantern
+        guard let name = UIApplication.shared.alternateIconName else { return .calendar }
+        return AppIconOption(rawValue: name) ?? .calendar
     }
 }
 
