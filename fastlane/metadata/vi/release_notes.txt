@@ -1,4 +1,5 @@
 - Giao diện mới "Phố Đèn Lồng": đỏ lồng đèn, vàng hoa mai, xanh lá dong; chế độ tối mang sắc đêm trăng.
+- Biểu tượng ứng dụng mới, kèm hai kiểu biểu tượng để bạn tự chọn trong Cài đặt.
 - Hiệu ứng chuyển động mượt mà và phản hồi sinh động hơn khi chạm.
 - Màn hình chào mừng mới khi mở ứng dụng lần đầu.
 - Gia phả dạng cây và hồ sơ từng người trong gia đình.
