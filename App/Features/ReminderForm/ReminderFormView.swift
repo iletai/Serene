@@ -88,7 +88,7 @@ public struct ReminderFormView: View {
                 .padding(.bottom, bottomInset)
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+            .vnAmbientBackground(.calendar)
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Color.vnBackgroundPrimary.opacity(0.9), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)

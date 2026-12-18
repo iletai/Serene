@@ -49,7 +49,7 @@ public struct OmniSearchView: View {
                 .padding(.top, VNSpacing.xl)
                 .padding(.bottom, VNSpacing.xxl)
             }
-            .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+            .vnAmbientBackground(.calendar)
             .vnNavBar(title: String(localized: "search.view_title")) {
                 VNDismissButton { router.dismissModals() }
             }

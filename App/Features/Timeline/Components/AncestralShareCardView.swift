@@ -84,7 +84,7 @@ public struct AncestralShareCardView: View {
                 .padding(.horizontal, VNSpacing.screenMargin)
                 .padding(.bottom, VNSpacing.xl)
             }
-            .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+            .vnAmbientBackground(.memorial)
             .vnNavBar(title: String(localized: "timeline.share_view_title"))
         }
     }
@@ -199,7 +199,7 @@ public struct AncestralShareCardView: View {
             .padding(.bottom, VNSpacing.sm)
         }
         .padding(VNSpacing.xl)
-        .background(Color.vnBackgroundSecondary)
+        .vnPaperCard()
         .clipShape(RoundedRectangle(cornerRadius: VNCornerRadius.card))
         .overlay(
             RoundedRectangle(cornerRadius: VNCornerRadius.card)

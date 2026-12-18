@@ -2,7 +2,7 @@
 
 *Cập nhật lần cuối: 05/11/2026*
 
-Bản đầy đủ, luôn mới nhất: https://apps-site-six.vercel.app/apps/annien/privacy
+Bản đầy đủ, luôn mới nhất: https://iletai.dev/apps/annien/privacy
 
 Ứng dụng **An Niên** ("chúng tôi", "ứng dụng") tôn trọng và cam kết bảo vệ quyền riêng tư của bạn.
 

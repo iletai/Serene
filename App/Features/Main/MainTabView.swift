@@ -21,15 +21,21 @@ public enum MainTab: Int, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    public func icon(isSelected: Bool) -> String {
+    /// Hand-drawn tab glyphs (template SVG), so the bar carries the same folk hand as the cards.
+    public var iconAsset: String {
         switch self {
-        case .calendar:
-            // No filled SF Symbol for plain calendar; active state rides color + weight.
-            return "calendar"
-        case .memorial:
-            return isSelected ? "flame.fill" : "flame"
-        case .family:
-            return isSelected ? "person.3.fill" : "person.3"
+        case .calendar: return "tab-calendar"
+        case .memorial: return "tab-memorial"
+        case .family: return "tab-family"
+        }
+    }
+
+    /// Motif family every card on this tab paints into its paper.
+    public var scene: VNAmbientArtwork.Scene {
+        switch self {
+        case .calendar: return .calendar
+        case .memorial: return .memorial
+        case .family: return .family
         }
     }
 }
@@ -114,6 +120,8 @@ public struct MainTabView: View {
     }
 
     private func tabContainer(for tab: MainTab) -> some View {
+        // One declaration per tab: the root and every pushed screen pick the motif up, so VNCard and
+        // `.vnPaperCard()` call sites need no scene argument.
         BaseNavigationContainer(
             router: routers[tab.rawValue],
             content: { tabRoot(for: tab) },
@@ -122,6 +130,7 @@ public struct MainTabView: View {
             sheet: { AppSheetView(sheet: $0) },
             cover: { _ in EmptyView() }
         )
+        .vnAmbientScene(tab.scene)
     }
 
     /// Tab roots draw their own header; the container's navigation bar stays hidden.
@@ -156,10 +165,16 @@ public struct MainTabView: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .background {
             Capsule()
-                .fill(Color.vnSurfaceElevated.opacity(0.85))
+                .fill(
+                    LinearGradient(
+                        colors: [Color.vnSurfaceElevated.opacity(0.92), Color.vnAccentGoldSurface.opacity(0.55)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
                 .background(.ultraThinMaterial, in: Capsule())
         }
-        .overlay(Capsule().stroke(Color.vnBorderSubtle.opacity(0.4), lineWidth: VNBorderWidth.hairline))
+        .overlay(Capsule().stroke(Color.vnAccentImperialGold.opacity(0.21), lineWidth: VNBorderWidth.hairline))
         // Floating bar shadow, not the folio card shadow.
         .shadow(color: VNShadow.floating.color, radius: VNShadow.floating.radius,
                 x: VNShadow.floating.x, y: VNShadow.floating.y)
@@ -177,13 +192,13 @@ public struct MainTabView: View {
             }
         } label: {
             VStack(spacing: VNSpacing.space2) {
-                Image(systemName: tab.icon(isSelected: isSelected))
-                    // title2 is 22pt at default size and, unlike @ScaledMetric, honours the bar's type-size cap.
-                    .font(.title2.weight(isSelected ? .semibold : .regular))
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundColor(isSelected ? .vnAccentHeritageRed : .vnTextSecondary)
-                    .scaleEffect(isSelected ? 1.08 : 1.0)
-                    .contentTransition(.symbolEffect(.replace))
+                Image(tab.iconAsset)
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 23, height: 23)
+                    .foregroundStyle(isSelected ? Color.vnAccentHeritageRed : Color.vnTextSecondary)
+                    .scaleEffect(isSelected ? 1.06 : 1.0)
                     .vnTabBounce(active: isSelected)
 
                 Text(tab.title)
@@ -197,7 +212,14 @@ public struct MainTabView: View {
             .background {
                 if isSelected {
                     Capsule()
-                        .fill(Color.vnAccentRedSurface)
+                        .fill(
+                            // Soft red→gold wash instead of one flat red, so the pill reads as lacquer.
+                            LinearGradient(
+                                colors: [Color.vnAccentRedSurface, Color.vnAccentGoldSurface.opacity(0.85)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
                         .matchedGeometryEffect(id: "selectedPill", in: pillNamespace)
                 }
             }

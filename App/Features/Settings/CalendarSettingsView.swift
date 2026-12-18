@@ -69,7 +69,7 @@ public struct CalendarSettingsView: View {
             .padding(.top, VNSpacing.xl)
             .padding(.bottom, VNSpacing.xxl)
         }
-        .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+        .vnAmbientBackground(.calendar)
         .vnNavBar(title: String(localized: "settings.calendar.title"))
     }
 
@@ -341,7 +341,7 @@ public struct CalendarSettingsView: View {
         VStack(spacing: 0) {
             content()
         }
-        .background(Color.vnBackgroundSecondary)
+        .vnPaperCard()
         .clipShape(RoundedRectangle(cornerRadius: VNCornerRadius.card, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: VNCornerRadius.card, style: .continuous)

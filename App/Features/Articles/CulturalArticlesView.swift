@@ -62,7 +62,7 @@ public struct CulturalArticlesView: View {
                 .padding(.bottom, tabBarClearance)
             }
         }
-        .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+        .vnAmbientBackground(.memorial)
         .task {
             if viewModel == nil {
                 viewModel = activeViewModel
@@ -476,7 +476,7 @@ public struct HolidayDetailSheet: View {
                 .padding(.horizontal, VNSpacing.screenMargin)
                 .padding(.bottom, VNSpacing.sectionGap)
             }
-            .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+            .vnAmbientBackground(.memorial)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     VNDismissButton(style: .text(String(localized: "action.close"))) { router.dismissModals() }

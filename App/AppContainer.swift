@@ -26,6 +26,7 @@ public final class AppContainer {
     public private(set) var holidayRepository: HolidayRepositoryProtocol
     public let prayerRepository: PrayerRepositoryProtocol
     public let proverbRepository: ProverbRepositoryProtocol
+    public let onEventRepository: OnEventRepositoryProtocol
     public let subscriptionManager: SubscriptionManager
     public let notificationEngine: SmartNotificationEngine
 
@@ -53,6 +54,7 @@ public final class AppContainer {
         self.notificationEngine = SmartNotificationEngine.shared
         self.prayerRepository = LocalPrayerRepository()
         self.proverbRepository = HybridProverbRepository(client: client)
+        self.onEventRepository = HybridOnEventRepository(client: client)
 
         let graph = Self.makeStoreGraph(
             inMemory: inMemory,
@@ -163,8 +165,18 @@ public final class AppContainer {
     /// Syncs every remote content type and stamps the time shown in Settings; throws when holidays cannot be refreshed.
     public func syncRemoteContent() async throws {
         await syncProverbs()
+        await syncOnEvents()
         try await holidayRepository.synchronizeRemoteContent()
         UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: ContentSyncPolicy.lastSyncKey)
+    }
+
+    /// Refreshes "ngày này năm xưa" events. Never throws: offline sync must not break callers.
+    public func syncOnEvents() async {
+        do {
+            try await onEventRepository.synchronizeRemoteContent()
+        } catch {
+            logger.error("On-event sync failed: \(error.localizedDescription)")
+        }
     }
 
     /// Refreshes proverbs from microCMS and pushes them into the calendar's quote source.

@@ -22,6 +22,8 @@ public struct CalendarMainView: View {
             ),
             getMonthCalendarUseCase: container.getMonthCalendarUseCase,
             reminderRepository: container.reminderRepository,
+            holidayRepository: container.holidayRepository,
+            onEventRepository: container.onEventRepository,
             evaluateFeatureGateUseCase: container.evaluateFeatureGateUseCase
         )
     }
@@ -33,7 +35,9 @@ public struct CalendarMainView: View {
                 // 1. Primary focus: today's date, Can Chi, nearest memorial. Secondary info is collapsed.
                 TodayDashboardCard(
                     details: vm.todayDetails,
-                    upcomingMemorial: vm.upcomingMemorial,
+                    milestones: vm.milestones,
+                    onEvents: vm.todayOnEvents,
+                    onSelectEvent: { router.present(sheet: .onEvent($0)) },
                     onAddReminder: { presentReminderForm(vm: vm) },
                     onQuickSearch: { router.present(sheet: .search) }
                 )
@@ -47,7 +51,10 @@ public struct CalendarMainView: View {
                     viewModel: vm.adapterViewModel,
                     onAddReminderForSelectedDate: { presentReminderForm(vm: vm) }
                 )
-                .background(Color.vnSurfaceElevated.opacity(0.8))
+                .background {
+                    // Artwork lives inside the calendar card, faded at the edges by the paper wash.
+                    VNPaperBackground()
+                }
                 .clipShape(RoundedRectangle(cornerRadius: VNCard<EmptyView>.defaultCornerRadius))
                 .overlay(
                     RoundedRectangle(cornerRadius: VNCard<EmptyView>.defaultCornerRadius)
@@ -64,7 +71,7 @@ public struct CalendarMainView: View {
             .padding(.top, VNSpacing.sm)
             .padding(.bottom, VNSpacing.sectionGap)
         }
-        .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+        .background(VNAmbientBackground(scene: .calendar))
         .safeAreaInset(edge: .top, spacing: 0) {
             topNavigationHeader(vm: vm)
         }

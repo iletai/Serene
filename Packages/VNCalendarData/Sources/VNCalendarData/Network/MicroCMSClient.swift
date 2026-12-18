@@ -44,7 +44,8 @@ public actor MicroCMSClient {
 
     public func fetchList<T: Decodable & Sendable>(
         endpoint: String,
-        limit: Int = 100
+        limit: Int = 100,
+        offset: Int = 0
     ) async throws -> MicroCMSResponse<T> {
         guard !serviceDomain.isEmpty, !apiKey.isEmpty else {
             throw MicroCMSError.configurationMissing
@@ -54,6 +55,11 @@ public actor MicroCMSClient {
             throw URLError(.badURL)
         }
         components.queryItems = [URLQueryItem(name: "limit", value: "\(limit)")]
+        // Only sent when paging: the first page's URL stays byte-identical to pre-offset builds,
+        // so stored ETags keep matching.
+        if offset > 0 {
+            components.queryItems?.append(URLQueryItem(name: "offset", value: "\(offset)"))
+        }
 
         guard let url = components.url else {
             throw URLError(.badURL)
@@ -63,8 +69,10 @@ public actor MicroCMSClient {
         request.setValue(apiKey, forHTTPHeaderField: "X-MICROCMS-API-KEY")
         request.cachePolicy = .reloadIgnoringLocalCacheData
 
+        // The stored validator belongs to the endpoint's first page only: sending it with a
+        // page offset can yield a 304 for a page we have not fetched, truncating the collection.
         let eTagKey = "microcms_etag_\(endpoint)"
-        if let savedETag = defaults.string(forKey: eTagKey) {
+        if offset == 0, let savedETag = defaults.string(forKey: eTagKey) {
             request.setValue(savedETag, forHTTPHeaderField: "If-None-Match")
         }
 
@@ -88,7 +96,8 @@ public actor MicroCMSClient {
         let decoded = try decoder.decode(T.self, from: data)
 
         let newETag = httpResponse.value(forHTTPHeaderField: "Etag")
-        if let newETag {
+        // Only the first page's validator describes the whole collection.
+        if let newETag, offset == 0 {
             defaults.set(newETag, forKey: eTagKey)
         }
 

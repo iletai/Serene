@@ -1,5 +1,6 @@
 import XCTest
 import VNCalendarDomain
+import VNCalendarLunar
 @testable import AnNien
 
 @MainActor
@@ -42,10 +43,22 @@ final class CalendarMainViewModelTests: XCTestCase {
         func synchronizeRemoteContent() async throws {}
     }
 
-    private func makeViewModel(repo: MockReminderRepo, sub: MockSubRepo) -> CalendarMainViewModel {
+    final class MockOnEventRepo: OnEventRepositoryProtocol, @unchecked Sendable {
+        var items: [OnEvent] = []
+        func fetchOnEvents() async throws -> [OnEvent] { items }
+        func synchronizeRemoteContent() async throws {}
+    }
+
+    private func makeViewModel(
+        repo: MockReminderRepo,
+        sub: MockSubRepo,
+        onEvents: MockOnEventRepo = MockOnEventRepo()
+    ) -> CalendarMainViewModel {
         CalendarMainViewModel(
             getMonthCalendarUseCase: GetMonthCalendarUseCase(reminderRepository: repo, holidayRepository: MockHolidayRepo()),
             reminderRepository: repo,
+            holidayRepository: MockHolidayRepo(),
+            onEventRepository: onEvents,
             evaluateFeatureGateUseCase: EvaluateFeatureGateUseCase(subscriptionRepository: sub, reminderRepository: repo)
         )
     }
@@ -72,6 +85,29 @@ final class CalendarMainViewModelTests: XCTestCase {
 
         let gate = await makeViewModel(repo: repo, sub: sub).createReminderGate()
         XCTAssertEqual(gate, .requiresPro)
+    }
+
+    func testLoadDataShowsOnlyTodaysOnEvents() async {
+        let repo = MockReminderRepo()
+        let sub = MockSubRepo()
+        let today = SolarDate(from: Date())
+        let onEvents = MockOnEventRepo()
+        onEvents.items = [
+            OnEvent(id: "today", day: today.day, month: today.month, year: 1945, title: "Hôm nay", body: "B", category: .history),
+            OnEvent(id: "other", day: today.day == 1 ? 2 : 1, month: today.month, year: 1954, title: "Khác", body: "B", category: .history)
+        ]
+
+        let vm = makeViewModel(repo: repo, sub: sub, onEvents: onEvents)
+        await vm.loadData()
+
+        XCTAssertEqual(vm.todayOnEvents.map(\.id), ["today"])
+    }
+
+    func testLoadDataBuildsTetCountdown() async {
+        let vm = makeViewModel(repo: MockReminderRepo(), sub: MockSubRepo())
+        await vm.loadData()
+
+        XCTAssertEqual(vm.milestones.first?.kind, .tet, "Tết is always computable without any holiday seed")
     }
 
     func testCreateReminderGateRequiresProWhenGateThrows() async {

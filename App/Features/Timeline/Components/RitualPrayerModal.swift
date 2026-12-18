@@ -48,7 +48,7 @@ struct RitualPrayerModal: View {
                 }
                 .padding(VNSpacing.lg)
             }
-            .background(Color.vnBackgroundPrimary.ignoresSafeArea())
+            .vnAmbientBackground(.memorial)
             .vnNavBar(title: String(localized: "timeline.prayer_modal_title")) {
                 VNDismissButton(style: .text(String(localized: "action.close"))) { router.dismissModals() }
             }
