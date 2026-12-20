@@ -23,5 +23,5 @@ jobs:
         run: |
           key="$RUNNER_TEMP/asc.json"
           ruby -rjson -rbase64 -e 'File.write(ARGV[0], {key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"], key: Base64.decode64(ENV["ASC_KEY_CONTENT_BASE64"]), in_house: false}.to_json)' "$key"
-          ASC_KEY_JSON="$key" APP_IDENTIFIER=com.iletai.annien bundle exec ruby scripts/asc/state.rb
+          ASC_KEY_JSON="$key" APP_IDENTIFIER=com.iletai.annien bundle exec ruby scripts/asc/release-all.rb
           rm -f "$key"
