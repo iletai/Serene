@@ -1,0 +1,27 @@
+name: ASC - state and screenshots
+
+on:
+  push:
+    branches: [asc-ops]
+    paths: ['scripts/asc/**', '.github/workflows/asc-ops.yml', 'fastlane/screenshots/**']
+
+jobs:
+  state:
+    runs-on: macos-26
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f  # v1.345.0
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      - name: ASC state
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_CONTENT_BASE64: ${{ secrets.ASC_KEY_CONTENT_BASE64 }}
+        run: |
+          key="$RUNNER_TEMP/asc.json"
+          ruby -rjson -rbase64 -e 'File.write(ARGV[0], {key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"], key: Base64.decode64(ENV["ASC_KEY_CONTENT_BASE64"]), in_house: false}.to_json)' "$key"
+          ASC_KEY_JSON="$key" APP_IDENTIFIER=com.iletai.annien bundle exec ruby scripts/asc/state.rb
+          rm -f "$key"
